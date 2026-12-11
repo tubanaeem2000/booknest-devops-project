@@ -1,0 +1,56 @@
+# Application stack (3 containers) - Jenkins builds and deploys this automatically
+services:
+  db:
+    build: ./db
+    image: booknest-db:latest
+    container_name: booknest-db
+    environment:
+      POSTGRES_USER: booknest
+      POSTGRES_PASSWORD: booknest123
+      POSTGRES_DB: booknest
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booknest -d booknest"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [booknest-net]
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ./app
+      target: production
+    image: booknest-app:${BUILD_NUMBER:-local}
+    container_name: booknest-app
+    environment:
+      BUILD_NUMBER: ${BUILD_NUMBER:-local}
+      APP_VERSION: "1.0.0"
+      DB_HOST: db
+      DB_USER: booknest
+      DB_PASSWORD: booknest123
+      DB_NAME: booknest
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [booknest-net]
+    restart: unless-stopped
+
+  nginx:
+    build: ./nginx
+    image: booknest-nginx:latest
+    container_name: booknest-nginx
+    ports:
+      - "8000:80"                    # open http://localhost:8000
+    depends_on:
+      - app
+    networks: [booknest-net]
+    restart: unless-stopped
+
+networks:
+  booknest-net:
+    name: booknest-net
+
+volumes:
+  db_data:

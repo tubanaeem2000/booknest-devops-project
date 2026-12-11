@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookNest - DevOps CI/CD Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Segoe UI, Arial, sans-serif; background: #f4f5f9; color: #1f2333; }
+    header { background: #1f2333; color: #fff; padding: 28px 40px; }
+    header h1 { font-size: 30px; }
+    header p { opacity: .75; margin-top: 6px; }
+    .badge { display: inline-block; margin-top: 14px; background: #22c55e; color: #fff;
+             padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 14px; }
+    main { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+    .info { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 24px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .info div span { display: block; font-size: 12px; color: #6b7080; text-transform: uppercase; }
+    .info div strong { font-size: 18px; }
+    h2 { margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; }
+    .swatch { height: 150px; border-radius: 8px; margin-bottom: 12px; }
+    .price { color: #16a34a; font-weight: 700; margin-top: 6px; }
+    .error { background: #fee2e2; color: #991b1b; padding: 14px; border-radius: 8px; }
+    footer { text-align: center; color: #6b7080; padding: 30px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BookNest</h1>
+    <p>Deployed automatically by Jenkins &rarr; Docker Compose (4 containers)</p>
+    <span class="badge" id="badge">Loading build...</span>
+  </header>
+
+  <main>
+    <section class="info">
+      <div><span>Version</span><strong id="version">-</strong></div>
+      <div><span>Jenkins Build #</span><strong id="build">-</strong></div>
+      <div><span>Deployed At</span><strong id="deployed">-</strong></div>
+      <div><span>Containers</span><strong>Nginx · App · PostgreSQL · Jenkins</strong></div>
+    </section>
+
+    <h2>Books (from PostgreSQL container)</h2>
+    <div class="grid" id="products"></div>
+  </main>
+
+  <footer>DevOps Project &mdash; GitHub + Jenkins + Docker CI/CD Pipeline</footer>
+
+  <script>
+    fetch('/api/info').then(r => r.json()).then(d => {
+      document.getElementById('version').textContent = d.version;
+      document.getElementById('build').textContent = d.build;
+      document.getElementById('deployed').textContent = new Date(d.deployedAt).toLocaleString();
+      document.getElementById('badge').textContent = 'Build #' + d.build + ' is LIVE';
+    });
+
+    fetch('/api/products').then(r => r.json()).then(items => {
+      const box = document.getElementById('products');
+      if (!Array.isArray(items)) {
+        box.innerHTML = '<div class="error">Database not reachable yet. Refresh in a few seconds.</div>';
+        return;
+      }
+      box.innerHTML = items.map(p => `
+        <div class="card">
+          <div class="swatch" style="background:${p.color}"></div>
+          <strong>${p.name}</strong>
+          <div class="price">${p.priceLabel}</div>
+        </div>`).join('');
+    });
+  </script>
+</body>
+</html>

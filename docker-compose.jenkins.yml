@@ -1,0 +1,16 @@
+# Container 4: Jenkins (run this ONCE by hand: docker compose -f docker-compose.jenkins.yml up -d --build)
+services:
+  jenkins:
+    build: ./jenkins
+    container_name: booknest-jenkins
+    user: root                       # needed so Jenkins can use the Docker socket (fine for a student/demo project)
+    ports:
+      - "8080:8080"                  # Jenkins web UI
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock   # lets Jenkins build & run the other containers
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:

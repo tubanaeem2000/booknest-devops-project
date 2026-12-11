@@ -1,0 +1,2 @@
+# Keep Linux line endings so scripts work inside containers (important on Windows)
+* text=auto eol=lf
