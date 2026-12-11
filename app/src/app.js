@@ -38,7 +38,7 @@ app.get('/api/info', (req, res) => {
 // Products come from the PostgreSQL container
 app.get('/api/products', async (req, res) => {
   try {
-    const result = await pool.query('SELECT id, name, price, color FROM products ORDER BY id');
+    const result = await pool.query('SELECT id, name, author, genre, price, color, accent, rating FROM products ORDER BY id');
     res.json(result.rows.map((p) => ({ ...p, priceLabel: formatPrice(p.price) })));
   } catch (err) {
     res.status(500).json({ error: 'Database not reachable', detail: err.message });

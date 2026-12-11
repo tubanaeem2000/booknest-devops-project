@@ -3,70 +3,267 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BookNest - DevOps CI/CD Demo</title>
+  <title>BookNest - Online Bookstore | DevOps CI/CD Demo</title>
   <style>
+    :root {
+      --bg: #0d0b1f;
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f1ff;
+      --muted: #a9a3c9;
+      --pink: #ff6fb5;
+      --purple: #8b5cf6;
+      --teal: #2dd4bf;
+      --gold: #fbbf24;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: Segoe UI, Arial, sans-serif; background: #f4f5f9; color: #1f2333; }
-    header { background: #1f2333; color: #fff; padding: 28px 40px; }
-    header h1 { font-size: 30px; }
-    header p { opacity: .75; margin-top: 6px; }
-    .badge { display: inline-block; margin-top: 14px; background: #22c55e; color: #fff;
-             padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 14px; }
-    main { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
-    .info { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 24px;
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    .info div span { display: block; font-size: 12px; color: #6b7080; text-transform: uppercase; }
-    .info div strong { font-size: 18px; }
-    h2 { margin-bottom: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-    .card { background: #fff; border-radius: 10px; padding: 18px; }
-    .swatch { height: 150px; border-radius: 8px; margin-bottom: 12px; }
-    .price { color: #16a34a; font-weight: 700; margin-top: 6px; }
-    .error { background: #fee2e2; color: #991b1b; padding: 14px; border-radius: 8px; }
-    footer { text-align: center; color: #6b7080; padding: 30px; font-size: 13px; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", "Poppins", system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ---------- Animated background blobs ---------- */
+    .blob { position: fixed; border-radius: 50%; filter: blur(90px); opacity: .45; z-index: -1;
+            animation: float 18s ease-in-out infinite alternate; }
+    .blob.b1 { width: 480px; height: 480px; background: var(--purple); top: -120px; left: -120px; }
+    .blob.b2 { width: 420px; height: 420px; background: var(--pink); top: 30%; right: -140px; animation-delay: -6s; }
+    .blob.b3 { width: 380px; height: 380px; background: var(--teal); bottom: -140px; left: 30%; animation-delay: -12s; }
+    @keyframes float {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(60px, 40px) scale(1.1); }
+      100% { transform: translate(-40px, 70px) scale(.95); }
+    }
+
+    /* ---------- Navbar ---------- */
+    nav { display: flex; align-items: center; justify-content: space-between;
+          padding: 22px 6vw; position: sticky; top: 0; z-index: 10;
+          backdrop-filter: blur(14px); background: rgba(13, 11, 31, .55);
+          border-bottom: 1px solid var(--border); }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; letter-spacing: .5px; }
+    .logo-icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+                 background: linear-gradient(135deg, var(--pink), var(--purple)); font-size: 20px;
+                 box-shadow: 0 6px 20px rgba(139, 92, 246, .5); }
+    .live { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 30px;
+            background: rgba(45, 212, 191, .12); border: 1px solid rgba(45, 212, 191, .4);
+            color: var(--teal); font-weight: 600; font-size: 14px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); animation: pulse 1.6s infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(45, 212, 191, .7); }
+      100% { box-shadow: 0 0 0 12px rgba(45, 212, 191, 0); }
+    }
+
+    /* ---------- Hero ---------- */
+    .hero { text-align: center; padding: 70px 6vw 40px; }
+    .hero h1 { font-family: Georgia, "Playfair Display", serif; font-size: clamp(38px, 6vw, 68px);
+               line-height: 1.1; animation: fadeUp .9s ease both; }
+    .gradient-text { background: linear-gradient(90deg, var(--pink), var(--gold), var(--teal), var(--purple), var(--pink));
+                     background-size: 300% auto; -webkit-background-clip: text; background-clip: text;
+                     color: transparent; animation: shine 6s linear infinite; }
+    @keyframes shine { to { background-position: 300% center; } }
+    .hero p { color: var(--muted); font-size: 18px; max-width: 620px; margin: 18px auto 0;
+              animation: fadeUp .9s .15s ease both; }
+
+    /* ---------- Build info cards ---------- */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
+             max-width: 1100px; margin: 40px auto 0; padding: 0 6vw; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px 22px;
+            backdrop-filter: blur(10px); animation: fadeUp .8s ease both; transition: transform .3s, border-color .3s; }
+    .stat:hover { transform: translateY(-4px); border-color: rgba(255, 111, 181, .5); }
+    .stat span { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); }
+    .stat strong { display: block; font-size: 22px; margin-top: 6px; }
+    .stat:nth-child(1) strong { color: var(--pink); }
+    .stat:nth-child(2) strong { color: var(--gold); }
+    .stat:nth-child(3) strong { color: var(--teal); font-size: 17px; }
+    .stat:nth-child(4) strong { color: #c4b5fd; font-size: 16px; }
+    .stat:nth-child(2) { animation-delay: .1s; } .stat:nth-child(3) { animation-delay: .2s; } .stat:nth-child(4) { animation-delay: .3s; }
+
+    /* ---------- Books section ---------- */
+    .section-title { max-width: 1100px; margin: 70px auto 10px; padding: 0 6vw;
+                     display: flex; align-items: end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .section-title h2 { font-family: Georgia, serif; font-size: 32px; }
+    .section-title small { color: var(--muted); }
+    .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 34px 26px;
+             max-width: 1100px; margin: 30px auto 0; padding: 0 6vw; }
+
+    .item { background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+            padding: 34px 20px 22px; text-align: center; opacity: 0;
+            animation: fadeUp .8s ease forwards; transition: transform .35s, box-shadow .35s; }
+    .item:hover { transform: translateY(-8px); box-shadow: 0 25px 50px rgba(0, 0, 0, .45); }
+
+    /* ---------- Realistic 3D book ---------- */
+    .book { perspective: 1200px; display: flex; justify-content: center; margin-bottom: 26px; }
+    .book-inner { position: relative; width: 160px; height: 236px; transform-style: preserve-3d;
+                  transform: rotateY(-28deg); transition: transform .7s cubic-bezier(.2, .8, .2, 1);
+                  animation: bob 5s ease-in-out infinite; }
+    .item:hover .book-inner { transform: rotateY(-4deg) scale(1.05); animation-play-state: paused; }
+    @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+
+    .cover { position: absolute; inset: 0; transform: translateZ(14px); border-radius: 3px 8px 8px 3px;
+             overflow: hidden; padding: 22px 16px 16px 24px; display: flex; flex-direction: column;
+             box-shadow: 6px 8px 22px rgba(0, 0, 0, .55); text-align: left; }
+    /* spine crease */
+    .cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px;
+                     background: linear-gradient(90deg, rgba(0,0,0,.45), rgba(255,255,255,.18) 45%, rgba(0,0,0,.15) 70%, transparent); }
+    /* light gloss sweeping across */
+    .cover::after { content: ""; position: absolute; top: -50%; left: -120%; width: 60%; height: 200%;
+                    background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
+                    transform: rotate(10deg); animation: gloss 5s ease-in-out infinite; }
+    @keyframes gloss { 0%, 60% { left: -120%; } 100% { left: 160%; } }
+    .cover .pattern { position: absolute; inset: 0; opacity: .25;
+                      background:
+                        radial-gradient(circle at 85% 15%, rgba(255,255,255,.7) 0 18px, transparent 19px),
+                        radial-gradient(circle at 85% 15%, transparent 0 30px, rgba(255,255,255,.35) 31px 32px, transparent 33px),
+                        repeating-linear-gradient(135deg, rgba(255,255,255,.08) 0 2px, transparent 2px 10px); }
+    .cover .genre { position: relative; font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+                    font-weight: 700; color: rgba(255,255,255,.85); }
+    .cover .title { position: relative; font-family: Georgia, serif; font-weight: 700; font-size: 21px;
+                    line-height: 1.15; color: #fff; margin-top: 34px; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+    .cover .line { position: relative; width: 36px; height: 3px; background: rgba(255,255,255,.85);
+                   border-radius: 2px; margin: 12px 0; }
+    .cover .author { position: relative; margin-top: auto; font-size: 11px; font-weight: 600;
+                     color: rgba(255,255,255,.92); letter-spacing: .5px; }
+    .cover .press { position: relative; font-size: 8px; letter-spacing: 2px; color: rgba(255,255,255,.6); margin-top: 4px; }
+
+    /* page block (right edge) */
+    .pages { position: absolute; top: 4px; left: 145px; width: 26px; height: 228px;
+             transform: rotateY(90deg); background:
+               repeating-linear-gradient(90deg, #fffdf7 0 1px, #ece6d6 1px 2px); border-radius: 0 2px 2px 0; }
+    /* back cover */
+    .back { position: absolute; inset: 0; transform: translateZ(-14px); border-radius: 3px 8px 8px 3px;
+            box-shadow: -10px 14px 30px rgba(0,0,0,.55); }
+
+    .info h3 { font-family: Georgia, serif; font-size: 19px; margin-bottom: 4px; }
+    .info .by { color: var(--muted); font-size: 14px; }
+    .stars { color: var(--gold); margin: 10px 0 4px; font-size: 15px; letter-spacing: 2px; }
+    .stars em { color: var(--muted); font-style: normal; font-size: 13px; letter-spacing: 0; margin-left: 4px; }
+    .row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; gap: 10px; }
+    .price { font-size: 21px; font-weight: 800;
+             background: linear-gradient(90deg, var(--teal), #a7f3d0); -webkit-background-clip: text;
+             background-clip: text; color: transparent; }
+    .btn { border: none; cursor: pointer; padding: 10px 16px; border-radius: 12px; font-weight: 700; color: #fff;
+           background: linear-gradient(135deg, var(--pink), var(--purple)); background-size: 200% 200%;
+           transition: transform .2s, box-shadow .2s, background-position .4s; font-size: 14px; }
+    .btn:hover { transform: scale(1.06); background-position: 100% 0; box-shadow: 0 8px 22px rgba(255, 111, 181, .45); }
+
+    .error { grid-column: 1 / -1; background: rgba(239, 68, 68, .15); border: 1px solid rgba(239, 68, 68, .5);
+             padding: 18px; border-radius: 14px; text-align: center; }
+
+    /* ---------- Toast ---------- */
+    .toast { position: fixed; bottom: 30px; left: 50%; transform: translate(-50%, 120px);
+             background: linear-gradient(135deg, var(--teal), #0ea5e9); color: #04201c; font-weight: 700;
+             padding: 14px 24px; border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.4);
+             opacity: 0; transition: transform .45s cubic-bezier(.2, .9, .3, 1.3), opacity .3s; z-index: 20; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    footer { text-align: center; color: var(--muted); padding: 70px 20px 40px; font-size: 14px; }
+    footer b { color: var(--text); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 520px) {
+      nav { padding: 16px 5vw; }
+      .logo { font-size: 20px; }
+      .live { font-size: 12px; padding: 6px 12px; }
+      .hero { padding-top: 46px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .item { opacity: 1; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>BookNest</h1>
-    <p>Deployed automatically by Jenkins &rarr; Docker Compose (4 containers)</p>
-    <span class="badge" id="badge">Loading build...</span>
-  </header>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 
-  <main>
-    <section class="info">
-      <div><span>Version</span><strong id="version">-</strong></div>
-      <div><span>Jenkins Build #</span><strong id="build">-</strong></div>
-      <div><span>Deployed At</span><strong id="deployed">-</strong></div>
-      <div><span>Containers</span><strong>Nginx · App · PostgreSQL · Jenkins</strong></div>
-    </section>
+  <nav>
+    <div class="logo"><div class="logo-icon">📚</div>BookNest</div>
+    <div class="live"><span class="dot"></span><span id="badge">Connecting...</span></div>
+  </nav>
 
-    <h2>Books (from PostgreSQL container)</h2>
-    <div class="grid" id="products"></div>
-  </main>
+  <section class="hero">
+    <h1>Find your next <span class="gradient-text">favourite book</span></h1>
+    <p>A tiny online bookstore, deployed automatically by Jenkins into Docker containers on every GitHub push.</p>
+  </section>
 
-  <footer>DevOps Project &mdash; GitHub + Jenkins + Docker CI/CD Pipeline</footer>
+  <section class="stats">
+    <div class="stat"><span>Version</span><strong id="version">-</strong></div>
+    <div class="stat"><span>Jenkins Build</span><strong id="build">-</strong></div>
+    <div class="stat"><span>Deployed At</span><strong id="deployed">-</strong></div>
+    <div class="stat"><span>Containers</span><strong>Nginx · App · PostgreSQL · Jenkins</strong></div>
+  </section>
+
+  <div class="section-title">
+    <h2>Bestsellers</h2>
+    <small>Loaded live from the PostgreSQL container</small>
+  </div>
+  <div class="shelf" id="products"></div>
+
+  <footer><b>BookNest</b> &mdash; DevOps Project &middot; GitHub + Jenkins + Docker CI/CD Pipeline</footer>
+  <div class="toast" id="toast">Added to cart ✓</div>
 
   <script>
     fetch('/api/info').then(r => r.json()).then(d => {
-      document.getElementById('version').textContent = d.version;
-      document.getElementById('build').textContent = d.build;
+      document.getElementById('version').textContent = 'v' + d.version;
+      document.getElementById('build').textContent = '#' + d.build;
       document.getElementById('deployed').textContent = new Date(d.deployedAt).toLocaleString();
       document.getElementById('badge').textContent = 'Build #' + d.build + ' is LIVE';
-    });
+    }).catch(() => { document.getElementById('badge').textContent = 'Offline'; });
+
+    function stars(r) {
+      const full = Math.round(Number(r) || 0);
+      return '★'.repeat(full) + '☆'.repeat(5 - full) + '<em>' + Number(r || 0).toFixed(1) + '</em>';
+    }
+
+    let toastTimer;
+    function addToCart(name) {
+      const t = document.getElementById('toast');
+      t.textContent = '“' + name + '” added to cart ✓';
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
 
     fetch('/api/products').then(r => r.json()).then(items => {
       const box = document.getElementById('products');
       if (!Array.isArray(items)) {
-        box.innerHTML = '<div class="error">Database not reachable yet. Refresh in a few seconds.</div>';
+        box.innerHTML = '<div class="error">Database is starting... refresh in a few seconds.</div>';
         return;
       }
-      box.innerHTML = items.map(p => `
-        <div class="card">
-          <div class="swatch" style="background:${p.color}"></div>
-          <strong>${p.name}</strong>
-          <div class="price">${p.priceLabel}</div>
-        </div>`).join('');
+      box.innerHTML = items.map((p, i) => {
+        const c1 = p.color || '#8b5cf6', c2 = p.accent || c1;
+        return `
+        <div class="item" style="animation-delay:${0.1 + i * 0.12}s">
+          <div class="book">
+            <div class="book-inner" style="animation-delay:${-i * 0.8}s">
+              <div class="back" style="background:${c1}"></div>
+              <div class="pages"></div>
+              <div class="cover" style="background:linear-gradient(145deg, ${c1}, ${c2})">
+                <div class="pattern"></div>
+                <div class="genre">${p.genre || 'Book'}</div>
+                <div class="title">${p.name}</div>
+                <div class="line"></div>
+                <div class="author">${p.author || ''}</div>
+                <div class="press">BOOKNEST PRESS</div>
+              </div>
+            </div>
+          </div>
+          <div class="info">
+            <h3>${p.name}</h3>
+            <div class="by">by ${p.author || 'Unknown'}</div>
+            <div class="stars">${stars(p.rating)}</div>
+            <div class="row">
+              <span class="price">${p.priceLabel}</span>
+              <button class="btn" onclick="addToCart('${p.name.replace(/'/g, "\\'")}')">Add to cart</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }).catch(() => {
+      document.getElementById('products').innerHTML = '<div class="error">Could not load books.</div>';
     });
   </script>
 </body>
